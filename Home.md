@@ -1,3 +1,47 @@
 Welcome to the pgr_aStarTravellingPurchaserProblem wiki!
 
+# General steps:
+## Step 1
+In order to use the pgr_aStarTravellingPurchaserProblem() we need to create a sample Db table containing via individual nodes. Expecting that already the OSM data has been imported into the Db (ways and ways_vertices_pgr tables are there in the Db), create this table using the followind SQL command as our sample via individual nodes table. OSM data used here is attached in the repository.
+```
+create table individual_stops(
+	individualstops text,
+	id integer,
+	x double precision,
+	y double precision
+);
+SELECT AddGeometryColumn ('public','individual_stops','the_geom',4326,'POINT',2);
+```
+
+## Step 2
+Populate the above created tables with some random values:
+```
+insert into individual_stops (individualstops, id, x, y) values ('McDonald Sariyer', 100, 28.95819, 41.00749);
+insert into individual_stops (individualstops, id, x, y) values ('McDonald Sisli', 100, 28.95121, 41.01503);
+insert into individual_stops (individualstops, id, x, y) values ('McDonald 4 Levent', 100, 28.97573, 41.01495);
+insert into individual_stops (individualstops, id, x, y) values ('Is Bank ITU', 101, 28.95991, 41.01468);
+insert into individual_stops (individualstops, id, x, y) values ('Is Bank Eminonu', 101, 28.96473, 41.00584);
+insert into individual_stops (individualstops, id, x, y) values ('Is Bank Sanayi Mahallesi', 101, 28.96072, 41.02284);
+insert into individual_stops (individualstops, id, x, y) values ('BP Petrol Ayazaga', 102, 28.95356, 41.00813);
+insert into individual_stops (individualstops, id, x, y) values ('BP Petrol Gayrettepe', 102, 28.98561, 41.01620);
+
+update individual_stops set the_geom = st_setsrid(st_makepoint(x, y), 4326);
+CREATE INDEX individual_stops_gix ON individual_stops USING GIST (the_geom);
+```
+## Step 3
+In case, where there is a desired individual stops shapefile available, use the following code to feed the individual_stops table.
+```
+insert into individual_stops (individualstops, id, x, y, the_geom)
+SELECT name, 101, st_x(geom), st_y(geom), geom FROM fast_food;
+
+insert into individual_stops (individualstops, id, x, y, the_geom)
+SELECT name, 102, st_x(geom), st_y(geom), geom FROM pharmacy;
+
+insert into individual_stops (individualstops, id, x, y, the_geom)
+SELECT name, 103, st_x(geom), st_y(geom), geom FROM atm;
+
+CREATE INDEX individual_stops_gix ON individual_stops USING GIST (the_geom);
+```
+#Step 4
+Do this for all the individual nodes shapefiles and make a note of corresponding id values.
 
